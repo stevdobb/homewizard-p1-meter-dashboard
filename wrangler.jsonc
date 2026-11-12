@@ -1,33 +1,40 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "p1-dashboard",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
-  // De Vue-app wordt als statische assets geserveerd; /api/* gaat naar de Worker.
-  "assets": {
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "p1-dashboard",
-      // Vervang door de id uit `npx wrangler d1 create p1-dashboard`
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "triggers": {
-    // */5: offline-detectie agent · 03:17 UTC: opruimen oude minuutdata
-    "crons": ["*/5 * * * *", "17 3 * * *"]
-  },
-  "vars": {
-    "TIMEZONE": "Europe/Brussels",
-    "AGENT_OFFLINE_AFTER_S": "120",
-    "PBKDF2_ITERATIONS": "10000"
-  },
-  "observability": {
-    "enabled": true
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "p1-dashboard",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	// De Vue-app wordt als statische assets geserveerd; /api/* gaat naar de Worker.
+	"assets": {
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "p1-dashboard",
+			// id uit `npx wrangler d1 create p1-dashboard`
+			"database_id": "0535dbc7-3a37-4e00-80df-3393d020805e",
+			"migrations_dir": "migrations"
+		}
+	],
+	"triggers": {
+		// */5: offline-detectie agent · 03:17 UTC: opruimen oude minuutdata
+		"crons": [
+			"*/5 * * * *",
+			"17 3 * * *"
+		]
+	},
+	"vars": {
+		"TIMEZONE": "Europe/Brussels",
+		"AGENT_OFFLINE_AFTER_S": "120",
+		"PBKDF2_ITERATIONS": "10000"
+	},
+	"observability": {
+		"enabled": true
+	}
 }
