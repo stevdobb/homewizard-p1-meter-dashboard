@@ -1,0 +1,19 @@
+# systemd-service (bv. op een Raspberry Pi)
+#   sudo cp p1-agent.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now p1-agent
+#   journalctl -u p1-agent -f
+[Unit]
+Description=HomeWizard P1 agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/homewizard-p1-dashboard/agent
+ExecStart=/usr/bin/node --env-file=.env src/index.js
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+{
+  "name": "p1-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lokale agent: leest de HomeWizard P1-meter uit (API v2) en stuurt de data naar het Cloudflare-dashboard.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "pair": "node --env-file-if-exists=.env src/pair.js",
+    "simulate": "node --env-file-if-exists=.env src/index.js --simulate",
+    "backfill": "node --env-file-if-exists=.env src/backfill.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "undici": "^8.12.4"
+  }
+}

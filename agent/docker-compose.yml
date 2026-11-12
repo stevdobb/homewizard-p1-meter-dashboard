@@ -1,0 +1,8 @@
+services:
+  p1-agent:
+    build: .
+    container_name: p1-agent
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data
