@@ -1,6 +1,0 @@
-# Lokale secrets voor `npm run dev` — kopieer naar .dev.vars (wordt niet gecommit).
-# Genereer waarden met: npm run secrets:generate
-SESSION_SECRET=vervang-door-minstens-32-willekeurige-tekens
-AGENT_TOKEN=vervang-door-minstens-24-willekeurige-tekens
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=kies-een-sterk-wachtwoord

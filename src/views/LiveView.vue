@@ -33,11 +33,11 @@ const liveChart = computed(() =>
   powerOption(ctx.value, live.history.map((p) => ({ ts: p.ts, value: p.power })), { timeFormat: 'HH:mm' }),
 )
 const phaseChart = computed(() => {
-  const c = colors.value.series
-  const series = (['l1', 'l2', 'l3'] as const)
-    .map((k, i) => ({ name: `L${i + 1}`, color: c[i], data: live.history.map((p) => [p.ts * 1000, p[k]] as [number, number | null]) }))
-    .filter((s) => s.data.some((d) => d[1] != null))
-  return multiLineOption(ctx.value, series, { unit: 'W' })
+  return multiLineOption(ctx.value, [{
+    name: 'L1',
+    color: colors.value.series[0],
+    data: live.history.map((p) => [p.ts * 1000, p.l1 ?? p.power] as [number, number | null]),
+  }], { unit: 'W' })
 })
 
 const counters = computed(() => {
@@ -108,12 +108,12 @@ const externals = computed<ExternalDevice[]>(() => m.value?.external ?? [])
     <div class="grid gap-6 lg:grid-cols-3">
       <Card>
         <CardHeader>
-          <CardTitle class="text-base font-semibold">Fasen</CardTitle>
-          <CardDescription>Vermogen, spanning en stroom per fase</CardDescription>
+          <CardTitle class="text-base font-semibold">Fase L1</CardTitle>
+          <CardDescription>Vermogen, spanning en stroom van je eenfasemeter</CardDescription>
         </CardHeader>
         <CardContent><PhaseBars :m="m" /></CardContent>
       </Card>
-      <ChartCard class="lg:col-span-2" title="Vermogen per fase – laatste uur" :empty="live.history.length < 2" empty-text="Wachten op metingen…" height="260px">
+      <ChartCard class="lg:col-span-2" title="Vermogen L1 – laatste uur" :empty="live.history.length < 2" empty-text="Wachten op metingen…" height="260px">
         <EChart :option="phaseChart" aria-label="Lijngrafiek van het vermogen per fase" />
       </ChartCard>
     </div>
@@ -179,9 +179,7 @@ const externals = computed<ExternalDevice[]>(() => m.value?.external ?? [])
             </TableBody>
           </Table>
           <div class="text-muted-foreground mt-4 grid grid-cols-2 gap-3 border-t pt-4 text-sm sm:grid-cols-3">
-            <div><p>Stroom L1</p><p class="text-foreground font-medium tabular">{{ amp(m?.current_l1_a) }}</p></div>
-            <div><p>Stroom L2</p><p class="text-foreground font-medium tabular">{{ amp(m?.current_l2_a) }}</p></div>
-            <div><p>Stroom L3</p><p class="text-foreground font-medium tabular">{{ amp(m?.current_l3_a) }}</p></div>
+            <div><p>Stroom L1</p><p class="text-foreground font-medium tabular">{{ amp(m?.current_l1_a ?? m?.current_a) }}</p></div>
             <div><p>Frequentie</p><p class="text-foreground font-medium tabular">{{ hz(m?.frequency_hz) }}</p></div>
             <div><p>DSMR-versie</p><p class="text-foreground font-medium">{{ m?.protocol_version ?? '–' }}</p></div>
             <div><p>Meter</p><p class="text-foreground truncate font-medium" :title="m?.meter_model">{{ m?.meter_model ?? '–' }}</p></div>

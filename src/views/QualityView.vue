@@ -39,7 +39,7 @@ const offset = computed(() => (power.data.value?.resolution === 'hour' ? 1800 : 
 const fmt = computed(() => (Number(hours.value) > 24 ? 'd MMM' : 'HH:mm'))
 
 const voltageChart = computed(() =>
-  multiLineOption(ctx.value, phaseSeries(pts.value, ['voltage_l1', 'voltage_l2', 'voltage_l3'], colors.value.series, offset.value), {
+  multiLineOption(ctx.value, phaseSeries(pts.value, ['voltage_l1', 'voltage_l2', 'voltage_l3'], colors.value.series, offset.value, [1]), {
     unit: 'V',
     decimals: 1,
     limits: [
@@ -51,7 +51,7 @@ const voltageChart = computed(() =>
   }),
 )
 const currentChart = computed(() =>
-  multiLineOption(ctx.value, phaseSeries(pts.value, ['current_l1', 'current_l2', 'current_l3'], colors.value.series, offset.value), {
+  multiLineOption(ctx.value, phaseSeries(pts.value, ['current_l1', 'current_l2', 'current_l3'], colors.value.series, offset.value, [1]), {
     unit: 'A',
     decimals: 1,
     timeFormat: fmt.value,
@@ -69,11 +69,11 @@ const hasFreq = computed(() => pts.value.some((p) => p.frequency != null))
 
 const counters = computed(() => {
   const m = live.m as P1Measurement | null
-  return [1, 2, 3].map((i) => ({
-    phase: `L${i}`,
-    sag: m?.[`voltage_sag_l${i}_count` as keyof P1Measurement] as number | undefined,
-    swell: m?.[`voltage_swell_l${i}_count` as keyof P1Measurement] as number | undefined,
-  }))
+  return [{
+    phase: 'L1',
+    sag: m?.voltage_sag_l1_count,
+    swell: m?.voltage_swell_l1_count,
+  }]
 })
 </script>
 
@@ -92,7 +92,7 @@ const counters = computed(() => {
     </PageHeader>
 
     <ChartCard
-      title="Spanning per fase"
+      title="Spanning fase L1"
       description="Grenzen volgens EN 50160: 230 V ± 10%"
       :loading="power.loading.value"
       :empty="!hasVoltage"
@@ -103,7 +103,7 @@ const counters = computed(() => {
     </ChartCard>
 
     <div class="grid gap-6 lg:grid-cols-2">
-      <ChartCard title="Stroom per fase" description="Negatief = injectie" :loading="power.loading.value" :empty="!pts.some((p) => p.current_l1 != null)" height="260px">
+      <ChartCard title="Stroom fase L1" description="Negatief = injectie" :loading="power.loading.value" :empty="!pts.some((p) => p.current_l1 != null)" height="260px">
         <EChart :option="currentChart" aria-label="Lijngrafiek van de stroom per fase" />
       </ChartCard>
       <ChartCard title="Netfrequentie" :loading="power.loading.value" :empty="!hasFreq" empty-text="Je meter geeft geen frequentie door (vaak enkel bij nieuwere meters)." height="260px">

@@ -12,6 +12,7 @@ const props = defineProps<{
   value: string
   unit?: string
   sub?: string
+  tone?: 'default' | 'import' | 'export' | 'gas'
   /** procentuele wijziging t.o.v. vergelijkingsperiode */
   change?: number | null
   changeLabel?: string
@@ -26,12 +27,18 @@ const trend = computed(() => {
   const bad = props.increaseIsBad ? up : !up
   return { up, bad, text: `${up ? '+' : ''}${num(props.change, 1, 1)}%` }
 })
+const iconTone = computed(() => ({
+  default: 'bg-primary/10 text-primary',
+  import: 'bg-[var(--chart-1)]/12 text-[var(--chart-1)]',
+  export: 'bg-[var(--chart-2)]/12 text-[var(--chart-2)]',
+  gas: 'bg-[var(--chart-3)]/12 text-[var(--chart-3)]',
+}[props.tone ?? 'default']))
 </script>
 
 <template>
   <Card class="gap-4">
     <CardHeader class="flex items-center gap-2">
-      <div class="bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-sm">
+      <div class="flex size-8 shrink-0 items-center justify-center rounded-sm" :class="iconTone">
         <component :is="icon" class="size-4" />
       </div>
       <span class="text-muted-foreground text-sm font-medium">{{ title }}</span>

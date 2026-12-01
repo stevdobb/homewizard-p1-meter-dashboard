@@ -36,20 +36,24 @@ export function powerOption(
   opts: { zoom?: boolean; area?: boolean; timeFormat?: string } = {},
 ): EChartsCoreOption {
   const { c, base, axis } = ctx
-  const data = points.map((p) => [p.ts * 1000, p.value])
+  const importData = points.map((p) => [p.ts * 1000, p.value != null && p.value >= 0 ? p.value : null])
+  const exportData = points.map((p) => [p.ts * 1000, p.value != null && p.value < 0 ? p.value : null])
   return {
     ...base,
-    grid: { ...(base.grid as object), top: 16, bottom: opts.zoom ? 44 : 8 },
-    legend: { show: false },
+    grid: { ...(base.grid as object), top: 30, bottom: opts.zoom ? 44 : 8 },
+    legend: { ...(base.legend as object), data: ['Afname', 'Injectie'] },
     tooltip: {
       ...(base.tooltip as object),
       formatter: (params: { data: [number, number | null] }[]) => {
-        const p = params[0]
+        const p = params.find((point) => Array.isArray(point.data) && typeof point.data[0] === 'number')
         if (!p) return ''
-        const [ts, v] = p.data
+        const [ts] = p.data
         const pt = points.find((x) => x.ts * 1000 === ts)
         let html = tooltipTitle(format(new Date(ts), 'EEE d MMM HH:mm', { locale: nlBE }))
-        if (isNum(v)) html += tooltipRow(c.series[v >= 0 ? 0 : 1], v >= 0 ? 'Afname' : 'Injectie', `${num(Math.abs(v), 0)} W`)
+        if (pt && isNum(pt.value)) {
+          const exporting = pt.value < 0
+          html += tooltipRow(c.series[exporting ? 1 : 0], exporting ? 'Injectie' : 'Afname', `${num(Math.abs(pt.value), 0)} W`)
+        }
         if (pt && isNum(pt.min) && isNum(pt.max)) html += `<div style="color:${c.muted};margin-top:4px">min ${num(pt.min)} W · max ${num(pt.max)} W</div>`
         return html
       },
@@ -71,8 +75,8 @@ export function powerOption(
     series: [
       {
         type: 'line',
-        name: 'Netto vermogen',
-        data,
+        name: 'Afname',
+        data: importData,
         showSymbol: false,
         symbolSize: 8,
         connectNulls: false,
@@ -87,6 +91,18 @@ export function powerOption(
           lineStyle: { color: c.axis, width: 1, type: 'solid' },
           data: [{ yAxis: 0 }],
         },
+      },
+      {
+        type: 'line',
+        name: 'Injectie',
+        data: exportData,
+        showSymbol: false,
+        symbolSize: 8,
+        connectNulls: false,
+        sampling: 'lttb',
+        lineStyle: { width: 2, color: c.series[1] },
+        itemStyle: { color: c.series[1] },
+        areaStyle: opts.area === false ? undefined : { color: c.series[1], opacity: 0.08 },
       },
     ],
     dataZoom: opts.zoom
@@ -373,6 +389,7 @@ export function phaseSeries(
   keys: [keyof PowerPoint, keyof PowerPoint, keyof PowerPoint],
   colors: string[],
   offsetS = 0,
+  phases: number[] = [1, 2, 3],
 ): { name: string; color: string; data: [number, number | null][] }[] {
   return keys
     .map((k, i) => ({
@@ -380,5 +397,5 @@ export function phaseSeries(
       color: colors[i],
       data: points.map((p) => [(p.ts + offsetS) * 1000, p[k] as number | null] as [number, number | null]),
     }))
-    .filter((s) => s.data.some((d) => d[1] != null))
+    .filter((s, i) => phases.includes(i + 1) && s.data.some((d) => d[1] != null))
 }

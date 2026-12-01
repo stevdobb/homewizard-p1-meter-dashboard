@@ -8,19 +8,13 @@ const props = defineProps<{ m: P1Measurement | null; detailed?: boolean }>()
 const phases = computed(() => {
   const m = props.m
   if (!m) return []
-  const list = [1, 2, 3]
-    .map((i) => ({
-      name: `L${i}`,
-      p: m[`power_l${i}_w` as keyof P1Measurement] as number | undefined,
-      v: m[`voltage_l${i}_v` as keyof P1Measurement] as number | undefined,
-      a: m[`current_l${i}_a` as keyof P1Measurement] as number | undefined,
-    }))
-    .filter((x) => isNum(x.p) || isNum(x.v) || isNum(x.a))
-  // 1-fase meter zonder L1-velden
-  if (!list.length && (isNum(m.power_w) || isNum(m.voltage_v))) {
-    list.push({ name: 'L1', p: m.power_w, v: m.voltage_v, a: m.current_a })
+  const phase = {
+    name: 'L1',
+    p: m.power_l1_w ?? m.power_w,
+    v: m.voltage_l1_v ?? m.voltage_v,
+    a: m.current_l1_a ?? m.current_a,
   }
-  return list
+  return isNum(phase.p) || isNum(phase.v) || isNum(phase.a) ? [phase] : []
 })
 
 // Schaal: 25 A × 230 V per fase, of hoger als het verbruik dat overschrijdt

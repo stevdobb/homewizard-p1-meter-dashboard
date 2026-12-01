@@ -83,7 +83,8 @@ const noData = computed(() => live.data && !live.data.updatedAt)
       <LivePowerHero class="lg:row-span-2" />
       <StatCard
         :icon="ArrowDownToLineIcon"
-        title="Afname vandaag"
+        title="Afname elektriciteit vandaag"
+        tone="import"
         :value="num(o?.today.import_kwh, 2, 2)"
         unit="kWh"
         :loading="overview.loading.value && !o"
@@ -94,7 +95,8 @@ const noData = computed(() => live.data && !live.data.updatedAt)
       />
       <StatCard
         :icon="ArrowUpFromLineIcon"
-        title="Injectie vandaag"
+        title="Injectie elektriciteit vandaag"
+        tone="export"
         :value="num(o?.today.export_kwh, 2, 2)"
         unit="kWh"
         :loading="overview.loading.value && !o"
@@ -102,7 +104,8 @@ const noData = computed(() => live.data && !live.data.updatedAt)
       />
       <StatCard
         :icon="FlameIcon"
-        title="Gas vandaag"
+        title="Gasverbruik vandaag"
+        tone="gas"
         :value="num(o?.today.gas_m3, 3, 3)"
         unit="m³"
         :loading="overview.loading.value && !o"
@@ -239,7 +242,7 @@ const noData = computed(() => live.data && !live.data.updatedAt)
     <!-- Rij 4: fasen + gebeurtenissen -->
     <div class="grid gap-6 lg:grid-cols-3">
       <Card>
-        <CardHeader><CardTitle class="text-base font-semibold">Vermogen per fase</CardTitle></CardHeader>
+        <CardHeader><CardTitle class="text-base font-semibold">Vermogen fase L1</CardTitle></CardHeader>
         <CardContent><PhaseBars :m="live.m" /></CardContent>
       </Card>
       <Card class="lg:col-span-2">
