@@ -30,7 +30,7 @@ const trend = computed(() => {
 const iconTone = computed(() => ({
   default: 'bg-primary/10 text-primary',
   import: 'bg-[var(--chart-1)]/12 text-[var(--chart-1)]',
-  export: 'bg-[var(--chart-2)]/12 text-[var(--chart-2)]',
+  export: 'bg-[var(--chart-3)]/12 text-[var(--chart-3)]',
   gas: 'bg-[var(--chart-3)]/12 text-[var(--chart-3)]',
 }[props.tone ?? 'default']))
 </script>

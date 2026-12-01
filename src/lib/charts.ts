@@ -52,7 +52,7 @@ export function powerOption(
         let html = tooltipTitle(format(new Date(ts), 'EEE d MMM HH:mm', { locale: nlBE }))
         if (pt && isNum(pt.value)) {
           const exporting = pt.value < 0
-          html += tooltipRow(c.series[exporting ? 1 : 0], exporting ? 'Injectie' : 'Afname', `${num(Math.abs(pt.value), 0)} W`)
+          html += tooltipRow(exporting ? c.injection : c.series[0], exporting ? 'Injectie' : 'Afname', `${num(Math.abs(pt.value), 0)} W`)
         }
         if (pt && isNum(pt.min) && isNum(pt.max)) html += `<div style="color:${c.muted};margin-top:4px">min ${num(pt.min)} W · max ${num(pt.max)} W</div>`
         return html
@@ -100,9 +100,9 @@ export function powerOption(
         symbolSize: 8,
         connectNulls: false,
         sampling: 'lttb',
-        lineStyle: { width: 2, color: c.series[1] },
-        itemStyle: { color: c.series[1] },
-        areaStyle: opts.area === false ? undefined : { color: c.series[1], opacity: 0.08 },
+        lineStyle: { width: 2, color: c.injection },
+        itemStyle: { color: c.injection },
+        areaStyle: opts.area === false ? undefined : { color: c.injection, opacity: 0.08 },
       },
     ],
     dataZoom: opts.zoom
@@ -219,7 +219,7 @@ export function energyOption(
     ...barCommon,
     name: 'Injectie',
     data: exportVals,
-    itemStyle: { color: c.series[1], borderColor: c.surface, borderWidth: 0, borderRadius: [0, 0, 4, 4] },
+    itemStyle: { color: c.injection, borderColor: c.surface, borderWidth: 0, borderRadius: [0, 0, 4, 4] },
   })
 
   return {
@@ -237,7 +237,7 @@ export function energyOption(
           html += tooltipRow(c.series[0], t1Name, `${num(b.import_t1, 2, 2)} kWh`)
           html += tooltipRow(c.series[2], t2Name, `${num(b.import_t2, 2, 2)} kWh`)
         } else html += tooltipRow(c.series[0], 'Afname', `${num(b.import_kwh, 2, 2)} kWh`)
-        html += tooltipRow(c.series[1], 'Injectie', `${num(b.export_kwh, 2, 2)} kWh`)
+        html += tooltipRow(c.injection, 'Injectie', `${num(b.export_kwh, 2, 2)} kWh`)
         if (b.import_kwh != null || b.export_kwh != null) {
           html += `<div style="border-top:1px solid ${c.grid};margin-top:6px;padding-top:6px">`
           html += tooltipRow('transparent', 'Netto', `${num((b.import_kwh ?? 0) - (b.export_kwh ?? 0), 2, 2)} kWh`)

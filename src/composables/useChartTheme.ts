@@ -7,6 +7,7 @@ import { useTheme } from './useTheme'
  */
 const LIGHT = {
   series: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4'],
+  injection: '#1baf7a',
   surface: '#ffffff',
   text: '#0b0b0b',
   textSecondary: '#52514e',
@@ -20,6 +21,7 @@ const LIGHT = {
 }
 const DARK: typeof LIGHT = {
   series: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'],
+  injection: '#199e70',
   surface: '#171717',
   text: '#f0efec',
   textSecondary: '#c3c2b7',

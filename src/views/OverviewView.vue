@@ -242,7 +242,7 @@ const noData = computed(() => live.data && !live.data.updatedAt)
     <!-- Rij 4: fasen + gebeurtenissen -->
     <div class="grid gap-6 lg:grid-cols-3">
       <Card>
-        <CardHeader><CardTitle class="text-base font-semibold">Vermogen fase L1</CardTitle></CardHeader>
+        <CardHeader><CardTitle class="text-base font-semibold">Vermogen fase L3</CardTitle></CardHeader>
         <CardContent><PhaseBars :m="live.m" /></CardContent>
       </Card>
       <Card class="lg:col-span-2">

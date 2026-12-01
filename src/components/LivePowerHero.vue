@@ -14,6 +14,9 @@ const settings = useSettingsStore()
 const p = computed(() => live.m?.power_w)
 const parts = computed(() => powerParts(p.value))
 const exporting = computed(() => isNum(p.value) && p.value < 0)
+const cardTone = computed(() =>
+  !isNum(p.value) ? '' : exporting.value ? 'bg-[var(--chart-3)]/10' : 'bg-[var(--chart-1)]/10',
+)
 const tariffLabel = computed(() => {
   const t = live.m?.tariff
   if (!isNum(t)) return null
@@ -23,7 +26,7 @@ const tariffLabel = computed(() => {
 </script>
 
 <template>
-  <Card class="relative overflow-hidden">
+  <Card class="relative overflow-hidden" :class="cardTone">
     <CardContent class="flex h-full flex-col justify-between gap-6">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-2">
@@ -44,9 +47,9 @@ const tariffLabel = computed(() => {
         <div v-if="isNum(p)" class="mt-3 flex items-center gap-2 text-sm">
           <span
             class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium"
-            :class="exporting ? 'bg-[var(--chart-2)]/12' : 'bg-[var(--chart-1)]/12'"
+            :class="exporting ? 'bg-[var(--chart-3)]/12' : 'bg-[var(--chart-1)]/12'"
           >
-            <ArrowUpFromLineIcon v-if="exporting" class="size-4 text-[var(--chart-2)]" />
+            <ArrowUpFromLineIcon v-if="exporting" class="size-4 text-[var(--chart-3)]" />
             <ArrowDownToLineIcon v-else class="size-4 text-[var(--chart-1)]" />
             {{ exporting ? 'Injectie naar het net' : 'Afname van het net' }}
           </span>

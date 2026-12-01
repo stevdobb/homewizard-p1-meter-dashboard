@@ -9,10 +9,10 @@ const phases = computed(() => {
   const m = props.m
   if (!m) return []
   const phase = {
-    name: 'L1',
-    p: m.power_l1_w ?? m.power_w,
-    v: m.voltage_l1_v ?? m.voltage_v,
-    a: m.current_l1_a ?? m.current_a,
+    name: 'L3',
+    p: m.power_l3_w ?? m.power_w,
+    v: m.voltage_l3_v ?? m.voltage_v,
+    a: m.current_l3_a ?? m.current_a,
   }
   return isNum(phase.p) || isNum(phase.v) || isNum(phase.a) ? [phase] : []
 })
@@ -36,7 +36,7 @@ const scale = computed(() => Math.max(5750, ...phases.value.map((x) => Math.abs(
           class="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
           :style="{
             width: `${Math.min(100, (Math.abs(ph.p ?? 0) / scale) * 100)}%`,
-            background: isNum(ph.p) && ph.p < 0 ? 'var(--chart-2)' : 'var(--chart-1)',
+            background: isNum(ph.p) && ph.p < 0 ? 'var(--chart-3)' : 'var(--chart-1)',
           }"
         />
       </div>
@@ -47,7 +47,7 @@ const scale = computed(() => Math.max(5750, ...phases.value.map((x) => Math.abs(
     </div>
     <div class="text-muted-foreground flex gap-4 text-xs">
       <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-sm bg-[var(--chart-1)]" />Afname</span>
-      <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-sm bg-[var(--chart-2)]" />Injectie</span>
+      <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-sm bg-[var(--chart-3)]" />Injectie</span>
     </div>
   </div>
   <p v-else class="text-muted-foreground text-sm">Geen fasegegevens beschikbaar.</p>
