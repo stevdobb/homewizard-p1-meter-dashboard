@@ -103,6 +103,26 @@ const rssi = computed(() => {
   return { label: 'Zwak', variant: 'destructive' as const }
 })
 
+const androidBatteryStatus = computed(() => {
+  const status = d.value?.agent?.battery?.status?.toUpperCase()
+  return ({
+    CHARGING: 'Aan het laden',
+    DISCHARGING: 'Ontladen',
+    FULL: 'Vol',
+    NOT_CHARGING: 'Niet aan het laden',
+    UNKNOWN: 'Onbekend',
+  } as Record<string, string>)[status ?? ''] ?? status ?? 'Status onbekend'
+})
+const androidBatteryPlugged = computed(() => {
+  const plugged = d.value?.agent?.battery?.plugged?.toUpperCase()
+  return ({
+    PLUGGED_AC: 'Netstroom',
+    PLUGGED_USB: 'USB',
+    PLUGGED_WIRELESS: 'Draadloos',
+    UNPLUGGED: 'Niet aangesloten',
+  } as Record<string, string>)[plugged ?? ''] ?? plugged ?? 'Aansluiting onbekend'
+})
+
 const bat = computed(() => d.value?.batteries)
 const batMode = ref<BatteryMode>('zero')
 const batPerms = ref<BatteryPermission[]>([])
@@ -213,6 +233,17 @@ const STATUS: Record<CommandItem['status'], { label: string; variant: 'default' 
             <dt class="text-muted-foreground">Buffer</dt>
             <dd class="text-right">{{ d?.agent ? `${d.agent.bufferedMinutes} min` : '–' }}</dd>
           </dl>
+          <div v-if="d?.agent?.battery" class="mt-4 border-t pt-4">
+            <div class="flex items-center justify-between gap-3 text-sm">
+              <span class="text-muted-foreground">Android-batterij</span>
+              <span class="font-medium tabular">{{ d.agent.battery.percentage }}% · {{ androidBatteryStatus }}</span>
+            </div>
+            <p class="text-muted-foreground mt-1 text-right text-xs">
+              {{ androidBatteryPlugged }}
+              <template v-if="isNum(d.agent.battery.temperatureC)"> · {{ d.agent.battery.temperatureC.toFixed(1) }} °C</template>
+              · bijgewerkt {{ ago(d.agent.battery.updatedAt) }}
+            </p>
+          </div>
           <p v-if="d?.agent?.lastError" class="text-destructive mt-3 text-xs break-words">{{ d.agent.lastError }}</p>
         </CardContent>
       </Card>

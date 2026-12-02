@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { MinuteAggregator } from '../src/aggregator.js'
 import { MinuteBuffer } from '../src/buffer.js'
 import { Simulator } from '../src/simulator.js'
+import { parseTermuxBattery } from '../src/termux-battery.js'
 
 test('aggregeert metingen per minuut', () => {
   const out = []
@@ -56,4 +57,24 @@ test('simulator produceert stijgende tellers', () => {
   assert.ok(b.energy_import_kwh + b.energy_export_kwh > a.energy_import_kwh + a.energy_export_kwh)
   assert.equal(typeof b.power_w, 'number')
   assert.equal(b.external[0].type, 'gas_meter')
+})
+
+test('parseert Termux-batterijstatus', () => {
+  assert.deepEqual(parseTermuxBattery(JSON.stringify({
+    percentage: 83,
+    status: 'CHARGING',
+    plugged: 'PLUGGED_USB',
+    health: 'GOOD',
+    temperature: 31.7,
+  })), {
+    percentage: 83,
+    status: 'CHARGING',
+    plugged: 'PLUGGED_USB',
+    health: 'GOOD',
+    temperatureC: 31.7,
+  })
+})
+
+test('weigert ongeldige Termux-batterijpercentages', () => {
+  assert.throws(() => parseTermuxBattery('{"percentage":101}'), /batterijpercentage/)
 })

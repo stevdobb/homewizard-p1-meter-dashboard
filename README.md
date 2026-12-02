@@ -120,6 +120,15 @@ docker compose logs -f
 
 **Als systemd-service** (Raspberry Pi): zie `agent/p1-agent.service`.
 
+**Batterijstatus op Android/Termux:** installeer Termux:API uit dezelfde bron als Termux. Voer daarna in Termux uit:
+
+```bash
+pkg install termux-api
+termux-battery-status
+```
+
+De agent leest de batterijstatus periodiek uit en toont percentage, laadstatus en temperatuur op *Apparaat*. Standaard gebeurt dit elke 5 minuten (instelbaar via `INFO_INTERVAL_S`).
+
 > Geen meter bij de hand? `npm run simulate` stuurt realistische gesimuleerde data (zonnepanelen, warmtepomp, gas, water). Met `npm run backfill -- --days 30` vul je eerst historiek op.
 
 ### 6. Installeren als app op Android

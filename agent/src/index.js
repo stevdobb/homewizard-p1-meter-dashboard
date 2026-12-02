@@ -15,6 +15,7 @@ import { DashboardClient } from './dashboard-client.js'
 import { log } from './log.js'
 import { P1Client } from './p1-client.js'
 import { Simulator } from './simulator.js'
+import { readTermuxBattery } from './termux-battery.js'
 
 const { cfg, errors } = loadConfig()
 if (errors.length) {
@@ -36,6 +37,8 @@ let lastError = null
 let commandResults = []
 let lastInfoAt = 0
 let lastTelegramAt = 0
+let lastAndroidBatteryAt = 0
+let androidBattery = null
 let forceInfo = true
 const startedAt = Math.floor(Date.now() / 1000)
 
@@ -93,6 +96,11 @@ async function collectInfo(now) {
   const info = {}
   const dueInfo = forceInfo || now - lastInfoAt >= cfg.infoIntervalS * 1000
   const dueTelegram = forceInfo || now - lastTelegramAt >= cfg.telegramIntervalS * 1000
+  if (!sim && now - lastAndroidBatteryAt >= cfg.infoIntervalS * 1000) {
+    lastAndroidBatteryAt = now
+    const battery = await safe(readTermuxBattery)
+    androidBattery = battery ? { ...battery, updatedAt: Math.floor(now / 1000) } : null
+  }
   if (sim) {
     if (dueInfo) {
       info.device = sim.device()
@@ -119,7 +127,7 @@ async function collectInfo(now) {
     }
   }
   // Timers enkel resetten als er effectief iets meegestuurd wordt
-  return { info, dueInfo: dueInfo && !!(info.device || info.system), dueTelegram: dueTelegram && !!info.telegram }
+  return { info, battery: androidBattery, dueInfo: dueInfo && !!(info.device || info.system), dueTelegram: dueTelegram && !!info.telegram }
 }
 
 // ---------- Commando's ----------
@@ -170,7 +178,7 @@ async function pushOnce() {
   pushing = true
   const now = Date.now()
   try {
-    const { info, dueInfo, dueTelegram } = await collectInfo(now)
+    const { info, battery, dueInfo, dueTelegram } = await collectInfo(now)
     const minutes = buffer.peek(1000)
     const results = commandResults
     commandResults = []
@@ -184,6 +192,7 @@ async function pushOnce() {
         startedAt,
         bufferedMinutes: buffer.size,
         lastError,
+        battery,
       },
       measurement: latest && now - latestAt < 60_000 ? latest : null,
       ...info,

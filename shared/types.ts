@@ -142,7 +142,17 @@ export interface AgentInfo {
   source: 'websocket' | 'http' | 'simulator'
   startedAt: number
   bufferedMinutes: number
+  battery?: AgentBatteryStatus | null
   lastError?: string | null
+}
+
+export interface AgentBatteryStatus {
+  percentage: number
+  status: string | null
+  plugged: string | null
+  health: string | null
+  temperatureC: number | null
+  updatedAt: number
 }
 
 export type CommandType = 'identify' | 'reboot' | 'system' | 'batteries' | 'refresh'
