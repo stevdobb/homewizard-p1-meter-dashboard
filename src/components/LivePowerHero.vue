@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDownToLineIcon, ArrowUpFromLineIcon, ZapIcon } from '@lucide/vue'
+import { ArrowDownToLineIcon, ArrowUpFromLineIcon, BatteryChargingIcon, ZapIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ago, isNum, num, powerParts } from '@/lib/format'
+import { ago, batteryStatusLabel, isNum, num, powerParts } from '@/lib/format'
 import { useLiveStore } from '@/stores/live'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -14,6 +14,8 @@ const settings = useSettingsStore()
 const p = computed(() => live.m?.power_w)
 const parts = computed(() => powerParts(p.value))
 const exporting = computed(() => isNum(p.value) && p.value < 0)
+const battery = computed(() => live.data?.agent?.battery ?? null)
+const batteryLow = computed(() => (battery.value?.percentage ?? 100) < 30)
 const cardTone = computed(() =>
   !isNum(p.value) ? '' : exporting.value ? 'bg-[var(--chart-3)]/10' : 'bg-[var(--chart-1)]/10',
 )
@@ -35,7 +37,13 @@ const tariffLabel = computed(() => {
           </div>
           <span class="text-muted-foreground text-sm font-medium">Huidig vermogen</span>
         </div>
-        <Badge v-if="tariffLabel" variant="outline">{{ tariffLabel }}</Badge>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <Badge v-if="battery" :variant="batteryLow ? 'destructive' : 'outline'">
+            <BatteryChargingIcon />
+            {{ battery.percentage }}% · {{ batteryStatusLabel(battery.status) }}
+          </Badge>
+          <Badge v-if="tariffLabel" variant="outline">{{ tariffLabel }}</Badge>
+        </div>
       </div>
 
       <div>

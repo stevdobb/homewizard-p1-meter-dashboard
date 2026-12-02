@@ -38,7 +38,7 @@ import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useApi } from '@/composables/useApi'
 import { get, post } from '@/lib/api'
-import { ago, dateTime, duration, isNum, meterTime, power } from '@/lib/format'
+import { ago, batteryStatusLabel, dateTime, duration, isNum, meterTime, power } from '@/lib/format'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -103,16 +103,7 @@ const rssi = computed(() => {
   return { label: 'Zwak', variant: 'destructive' as const }
 })
 
-const androidBatteryStatus = computed(() => {
-  const status = d.value?.agent?.battery?.status?.toUpperCase()
-  return ({
-    CHARGING: 'Aan het laden',
-    DISCHARGING: 'Ontladen',
-    FULL: 'Vol',
-    NOT_CHARGING: 'Niet aan het laden',
-    UNKNOWN: 'Onbekend',
-  } as Record<string, string>)[status ?? ''] ?? status ?? 'Status onbekend'
-})
+const androidBatteryStatus = computed(() => batteryStatusLabel(d.value?.agent?.battery?.status))
 const androidBatteryPlugged = computed(() => {
   const plugged = d.value?.agent?.battery?.plugged?.toUpperCase()
   return ({

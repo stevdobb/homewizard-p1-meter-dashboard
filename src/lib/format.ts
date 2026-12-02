@@ -15,6 +15,17 @@ function numberFormat(min: number, max: number): Intl.NumberFormat {
 
 export const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
+const BATTERY_STATUS_LABELS: Record<string, string> = {
+  CHARGING: 'Aan het laden',
+  DISCHARGING: 'Ontladen',
+  FULL: 'Vol',
+  NOT_CHARGING: 'Niet aan het laden',
+  UNKNOWN: 'Onbekend',
+}
+
+export const batteryStatusLabel = (status: string | null | undefined) =>
+  status ? (BATTERY_STATUS_LABELS[status.toUpperCase()] ?? status) : 'Status onbekend'
+
 export function num(v: number | null | undefined, decimals = 0, minDecimals = decimals): string {
   return isNum(v) ? numberFormat(minDecimals, decimals).format(v) : '–'
 }
